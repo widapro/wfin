@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WFin - Personal Finance</title>
+    <link rel="stylesheet" href="/static/style.css?v=5">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>WFin</h1>
+                    <p class="subtitle" id="current-month"></p>
+                </div>
+                <a href="/settings" class="nav-icon-btn" title="Settings">
+                    <span style="font-size: 1.25em;">⚙️</span> Settings
+                </a>
+            </div>
+        </header>
+
+        <div class="controls">
+            <div class="period-container">
+                <div class="period-controls">
+                    <button class="period-btn active" data-period="current">Current Month</button>
+                    <button class="period-btn" data-period="last_month">Last Month</button>
+                    <button class="period-btn" data-period="ytd">YTD</button>
+                    <button class="period-btn" data-period="custom" id="custom-period-btn">Custom</button>
+                </div>
+
+                <div id="custom-date-picker-container" class="custom-date-row" style="margin-top: 10px;">
+                    <div class="date-input-group">
+                        <input type="text" id="date-from" class="date-input" placeholder="Start Date">
+                        <span class="date-sep">→</span>
+                        <input type="text" id="date-to" class="date-input" placeholder="End Date">
+                    </div>
+                    <button id="apply-custom-date" class="period-btn primary-action">Apply</button>
+                </div>
+            </div>
+
+
+
+            <div class="button-group">
+                <button id="sync-btn" class="sync-btn" title="Sync new transactions from SimpleFIN">
+                    ☁️ Sync
+                </button>
+            </div>
+        </div>
+
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-label">Total Transactions</div>
+                <div class="stat-value" id="total-count">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Spent</div>
+                <div class="stat-value expenses" id="total-spent">$0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Income</div>
+                <div class="stat-value income" id="total-income">$0.00</div>
+            </div>
+            <div class="stat-card">
+                <h3>Cash Flow</h3>
+                <div class="stat-value" id="net-amount">$0.00</div>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label>Date</label>
+                <input type="text" id="filterDate" placeholder="Select date..." class="filter-input date-picker-filter">
+            </div>
+            <div class="filter-group">
+                <label>Bank</label>
+                <!-- Custom Select for Bank Filter (matches existing UI style) -->
+                <div id="filter-bank-select" class="custom-select" style="min-width: 160px;">
+                    <div class="select-trigger" id="filter-bank-trigger">
+                        <span class="trigger-content" id="filter-bank-selected-content">
+                            <span>🏦</span> All Banks
+                        </span>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="select-options" id="filter-bank-options">
+                        <!-- Options populated by JS -->
+                    </div>
+                </div>
+                <input type="hidden" id="filterBank" value="">
+            </div>
+            <div class="filter-group">
+                <label>Account</label>
+                <!-- Custom Select for Account Filter -->
+                <div id="filter-account-select" class="custom-select" style="min-width: 200px;">
+                    <div class="select-trigger" id="filter-account-trigger">
+                        <span class="trigger-content" id="filter-account-selected-content">
+                            <span>💳</span> All Accounts
+                        </span>
+                        <span class="chevron">▼</span>
+                    </div>
+                    <div class="select-options" id="filter-account-options">
+                        <!-- Options populated by JS -->
+                    </div>
+                </div>
+                <input type="hidden" id="filterAccount" value="">
+            </div>
+            <div class="filter-group filter-group-wide">
+                <label>Description</label>
+                <input type="text" id="filterDescription" placeholder="Search..." class="filter-input">
+            </div>
+            <div class="filter-group">
+                <label>Amount</label>
+                <input type="text" id="filterAmount" placeholder="e.g. >100 or <50" class="filter-input">
+            </div>
+            <div class="filter-group">
+                <label>Category</label>
+                <select id="filterCategory" class="filter-select">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+            <div class="filter-group filter-actions">
+                <button id="resetFiltersBtn" class="btn-reset">Reset</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="transactions-table" id="transactions-table">
+                <thead>
+                    <tr>
+                        <th class="sortable" data-sort="date">Date ↕</th>
+                        <th class="sortable" data-sort="bank">Bank ↕</th>
+                        <th class="sortable" data-sort="account">Account ↕</th>
+                        <th class="sortable" data-sort="description">Description ↕</th>
+                        <th class="sortable" data-sort="amount">Amount ↕</th>
+                        <th>Category</th>
+                    </tr>
+                </thead>
+                <tbody id="transactions-body">
+                    <tr>
+                        <td colspan="6" class="loading">Loading transactions...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            <p>Last updated: <span id="last-update">-</span></p>
+            <p style="margin-top: 10px; font-size: 0.8rem; color: var(--text-secondary);">Developed by
+                <strong>widapro</strong>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Transaction Detail Modal -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" id="modalClose">&times;</span>
+            <h2>Transaction Details</h2>
+            <div id="modalDetails" class="modal-details"></div>
+
+            <div class="modal-section">
+                <label class="exclude-toggle">
+                    <input type="checkbox" id="excludeToggle">
+                    <span>Exclude from calculations</span>
+                </label>
+            </div>
+
+            <div class="modal-section">
+                <h3>Similar Transactions</h3>
+                <div id="similarTransactions" class="similar-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Dropdown (hidden, will be positioned dynamically) -->
+    <div id="categoryDropdown" class="category-dropdown hidden">
+        <select id="categorySelect"></select>
+        <div class="dropdown-actions">
+            <label><input type="checkbox" id="createRuleCheckbox"> Apply to future</label>
+            <button id="saveCategoryBtn">Save</button>
+        </div>
+    </div>
+
+    <!-- Theme toggle (top-right corner) -->
+    <button class="theme-toggle" id="theme-toggle" type="button">
+        <span id="theme-icon">🌙</span>
+    </button>
+
+    <script src="/static/theme.js?v=3"></script>
+    <script src="/static/app.js?v=2"></script>
+</body>
+
+</html>

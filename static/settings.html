@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - WFin</title>
+    <link rel="stylesheet" href="/static/style.css?v=5">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>Settings</h1>
+                    <p class="subtitle">Configuration & Preferences</p>
+                </div>
+                <a href="/" class="nav-icon-btn">
+                    <span>←</span> Dashboard
+                </a>
+            </div>
+        </header>
+
+        <div class="settings-inner-layout">
+            <!-- Sidebar (Card) -->
+            <aside class="settings-sidebar-boxed">
+                <nav class="settings-nav">
+                    <button class="settings-nav-item active" onclick="switchTab('accounts')" id="nav-accounts">
+                        Connected Accounts
+                    </button>
+                    <button class="settings-nav-item" onclick="switchTab('provider')" id="nav-provider">
+                        Provider & Sync
+                    </button>
+                    <button class="settings-nav-item" onclick="switchTab('rules')" id="nav-rules">
+                        Categorization Rules
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Main Content (Column) -->
+            <main class="settings-content-column">
+
+                <!-- VIEW: Accounts -->
+                <div id="view-accounts" class="settings-view active">
+                    <!-- Unified Card: Title + Content -->
+                    <div class="settings-card">
+                        <h2 class="settings-page-title">Connected Accounts</h2>
+                        <p class="settings-page-subtitle">Manage account names and visibility.</p>
+
+                        <div id="accounts-loading"
+                            style="display: none; text-align: center; color: #666; padding: 20px;">
+                            Loading accounts...
+                        </div>
+
+                        <div id="accounts-list">
+                            <!-- Accounts loaded via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: Provider & Sync -->
+                <div id="view-provider" class="settings-view">
+                    <!-- Card 1: SimpleFIN -->
+                    <div class="settings-card" style="margin-bottom: 24px;">
+                        <h2 class="settings-page-title">Provider Configuration</h2>
+                        <p class="settings-page-subtitle">SimpleFIN Bridge Settings</p>
+
+                        <div id="simplefin-status" class="status-banner"></div>
+                        <form id="simplefin-settings-form">
+                            <div class="form-group">
+                                <label for="simplefin_access_url">SimpleFIN Setup Token</label>
+                                <input type="text" id="simplefin_access_url" name="access_url"
+                                    placeholder="Paste Setup Token..." autocomplete="off">
+                                <small>Sign up at <a href="https://beta-bridge.simplefin.org" target="_blank">SimpleFIN
+                                        Bridge</a> ($15/yr), connect banks, then paste the Setup Token here.</small>
+                            </div>
+                            <button type="submit" class="save-btn">Save Token</button>
+                        </form>
+                    </div>
+
+                    <!-- Card 2: Sync Settings -->
+                    <div class="settings-card">
+                        <h2 class="settings-page-title">Sync Settings</h2>
+                        <p class="settings-page-subtitle">Application Synchronization Preferences</p>
+
+                        <form id="app-settings-form">
+                            <div class="form-group">
+                                <label for="collection_interval">Auto-Sync Interval (hours)</label>
+                                <input type="number" id="collection_interval" name="collection_interval_hours" min="1"
+                                    max="168" value="24">
+                            </div>
+                            <div class="form-group">
+                                <label for="initial_sync_months">Historical Data (months)</label>
+                                <input type="number" id="initial_sync_months" name="initial_sync_months" min="1"
+                                    max="12" value="3">
+                            </div>
+                            <div class="form-group">
+                                <label for="log_level">Log Level</label>
+                                <select id="log_level" name="log_level">
+                                    <option value="DEBUG">Debug</option>
+                                    <option value="INFO">Info</option>
+                                    <option value="WARNING">Warning</option>
+                                    <option value="ERROR">Error</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="save-btn">Save Sync Settings</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- VIEW: Rules -->
+                <div id="view-rules" class="settings-view">
+                    <div class="settings-card">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <div>
+                                <h2 class="settings-page-title">Categorization Rules</h2>
+                                <p class="settings-page-subtitle">Manage custom rules for transaction categorization.
+                                </p>
+                            </div>
+                            <button onclick="loadRules()" class="btn-small" title="Refresh Rules">Refresh</button>
+                        </div>
+
+                        <div id="rules-loading" style="display: none; text-align: center; padding: 20px; color: #666;">
+                            Loading rules...
+                        </div>
+
+                        <table class="data-table" id="rules-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: left; padding: 12px; border-bottom: 2px solid #eee;">Pattern
+                                    </th>
+                                    <th style="text-align: left; padding: 12px; border-bottom: 2px solid #eee;">Category
+                                    </th>
+                                    <th style="text-align: center; padding: 12px; border-bottom: 2px solid #eee;">Status
+                                    </th>
+                                    <th style="text-align: right; padding: 12px; border-bottom: 2px solid #eee;">Actions
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="rules-tbody">
+                                <!-- Rules populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+
+    <!-- Rules Preview Modal -->
+    <div id="rulePreviewModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <span class="modal-close" onclick="closeRuleModal()">&times;</span>
+            <h2>Edit & Preview Rule</h2>
+
+            <div class="rule-editor-form">
+                <label style="display: block; font-weight: 500; margin-bottom: 8px;">Regex Pattern</label>
+                <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                    <input type="text" id="preview-pattern-input" class="filter-input"
+                        style="flex: 1; font-family: monospace;" placeholder="Regex pattern...">
+                    <button id="preview-test-btn" class="btn-small" style="background: #6c757d;">Test Matches</button>
+                </div>
+                <label style="display: block; font-weight: 500; margin-bottom: 8px;">Category</label>
+                <div style="display: flex; gap: 8px;">
+                    <select id="preview-category-select" class="filter-select" style="flex: 1;">
+                        <option value="">-- Select Category --</option>
+                        <option value="Bars & Alcohol">Bars & Alcohol</option>
+                        <option value="Beauty">Beauty</option>
+                        <option value="Coffee">Coffee</option>
+                        <option value="Dining">Dining</option>
+                        <option value="Education & Childcare">Education & Childcare</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Fees">Fees</option>
+                        <option value="Fitness">Fitness</option>
+                        <option value="Food & Dining">Food & Dining</option>
+                        <option value="Gas & Fuel">Gas & Fuel</option>
+                        <option value="Groceries">Groceries</option>
+                        <option value="Health">Health</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Hobbies">Hobbies</option>
+                        <option value="Home">Home</option>
+                        <option value="Income">Income</option>
+                        <option value="Insurance">Insurance</option>
+                        <option value="Kids Activities">Kids Activities</option>
+                        <option value="Other">Other</option>
+                        <option value="P2P & Online">P2P & Online</option>
+                        <option value="Payment">Payment</option>
+                        <option value="Pets">Pets</option>
+                        <option value="Phone & Internet">Phone & Internet</option>
+                        <option value="Refund">Refund</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Subscriptions">Subscriptions</option>
+                        <option value="Transfer">Transfer</option>
+                        <option value="Transportation">Transportation</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Utilities">Utilities</option>
+                    </select>
+                </div>
+                <label style="display: block; font-weight: 500; margin-bottom: 8px; margin-top: 12px;">Direction</label>
+                <div style="display: flex; gap: 8px;">
+                    <select id="preview-direction-select" class="filter-select" style="flex: 1;">
+                        <option value="both">Both (Expense & Income)</option>
+                        <option value="expense">Expense Only (Purchases)</option>
+                        <option value="income">Income Only (Refunds/Deposits)</option>
+                    </select>
+                    <button id="preview-save-btn" class="btn-small">Save Rule</button>
+                </div>
+                <input type="hidden" id="preview-rule-id">
+            </div>
+
+            <div id="preview-results"></div>
+        </div>
+    </div>
+
+    <!-- Theme toggle -->
+    <button class="theme-toggle" id="theme-toggle" type="button">
+        <span id="theme-icon">🌙</span>
+    </button>
+
+    <script src="/static/theme.js?v=3"></script>
+    <script src="/static/settings.js"></script>
+</body>
+
+</html>
